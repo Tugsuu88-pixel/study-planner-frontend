@@ -1,0 +1,150 @@
+import { useState, useEffect } from 'react'
+
+const API_URL = 'https://study-planner-backend-e63b.onrender.com'
+
+function Exams() {
+  const [exams, setExams] = useState([])
+  const [subjects, setSubjects] = useState([])
+  const [showForm, setShowForm] = useState(false)
+  const [form, setForm] = useState({ subject_id: '', exam_date: '', exam_time: '', room: '', notes: '' })
+
+  useEffect(() => {
+    fetchExams()
+    fetchSubjects()
+  }, [])
+
+  const fetchExams = async () => {
+    const res = await fetch(`${API_URL}/api/exams`)
+    const data = await res.json()
+    setExams(data)
+  }
+
+  const fetchSubjects = async () => {
+    const res = await fetch(`${API_URL}/api/subjects`)
+    const data = await res.json()
+    setSubjects(data)
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    await fetch(`${API_URL}/api/exams`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form)
+    })
+    setForm({ subject_id: '', exam_date: '', exam_time: '', room: '', notes: '' })
+    setShowForm(false)
+    fetchExams()
+  }
+
+  const handleDelete = async (id) => {
+    await fetch(`${API_URL}/api/exams/${id}`, { method: 'DELETE' })
+    fetchExams()
+  }
+
+  const getSubjectName = (id) => {
+    const s = subjects.find(s => s.id === parseInt(id))
+    return s ? s.name : ''
+  }
+
+  const getCountdown = (dateStr, timeStr) => {
+    if (!dateStr) return ''
+    const examDateTime = new Date(`${dateStr}T${timeStr || '00:00'}`)
+    const now = new Date()
+    const diffMs = examDateTime - now
+    if (diffMs < 0) return 'Өнгөрсөн'
+    const days = Math.floor(diffMs / (1000 * 60 * 60 * 24))
+    const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+    if (days > 0) return `${days} өдөр ${hours} цаг`
+    return `${hours} цаг`
+  }
+
+  const sortedExams = [...exams].sort((a, b) => {
+    const dateA = new Date(`${a.exam_date}T${a.exam_time || '00:00'}`)
+    const dateB = new Date(`${b.exam_date}T${b.exam_time || '00:00'}`)
+    return dateA - dateB
+  })
+
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Шалгалтууд</h1>
+        <button
+          onClick={() => setShowForm(!showForm)}
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700"
+        >
+          + Шалгалт нэмэх
+        </button>
+      </div>
+
+      {showForm && (
+        <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow mb-6 space-y-3">
+          <select
+            required
+            value={form.subject_id}
+            onChange={(e) => setForm({ ...form, subject_id: e.target.value })}
+            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+          >
+            <option value="">Хичээл сонгох</option>
+            {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+          <input
+            required
+            type="date"
+            value={form.exam_date}
+            onChange={(e) => setForm({ ...form, exam_date: e.target.value })}
+            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+          />
+          <input
+            type="time"
+            value={form.exam_time}
+            onChange={(e) => setForm({ ...form, exam_time: e.target.value })}
+            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+          />
+          <input
+            placeholder="Өрөө"
+            value={form.room}
+            onChange={(e) => setForm({ ...form, room: e.target.value })}
+            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+          />
+          <textarea
+            placeholder="Тэмдэглэл"
+            value={form.notes}
+            onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+          />
+          <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+            Хадгалах
+          </button>
+        </form>
+      )}
+
+      <div className="space-y-3">
+        {sortedExams.map(exam => (
+          <div key={exam.id} className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+            <div className="flex justify-between items-start">
+              <div>
+                <h3 className="font-bold text-gray-800 dark:text-white">{getSubjectName(exam.subject_id)}</h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  📅 {exam.exam_date} {exam.exam_time && `⏰ ${exam.exam_time}`}
+                </p>
+                {exam.room && <p className="text-sm text-gray-500 dark:text-gray-400">🏫 {exam.room}</p>}
+                {exam.notes && <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{exam.notes}</p>}
+              </div>
+              <div className="text-right">
+                <span className="inline-block bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-full">
+                  {getCountdown(exam.exam_date, exam.exam_time)}
+                </span>
+                <button onClick={() => handleDelete(exam.id)} className="block mt-2 text-red-500 text-sm hover:underline ml-auto">
+                  Устгах
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export default Exams
