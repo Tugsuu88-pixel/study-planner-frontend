@@ -11,28 +11,34 @@ function Tasks() {
   const [filterPriority, setFilterPriority] = useState('')
   const [filterStatus, setFilterStatus] = useState('')
 
+  const authHeaders = () => ({
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${localStorage.getItem('token')}`
+  })
+  const authOnly = () => ({ 'Authorization': `Bearer ${localStorage.getItem('token')}` })
+
   useEffect(() => {
     fetchTasks()
     fetchSubjects()
   }, [])
 
   const fetchTasks = async () => {
-    const res = await fetch(`${API_URL}/api/tasks`)
+    const res = await fetch(`${API_URL}/api/tasks`, { headers: authOnly() })
     const data = await res.json()
-    setTasks(data)
+    setTasks(Array.isArray(data) ? data : [])
   }
 
   const fetchSubjects = async () => {
-    const res = await fetch(`${API_URL}/api/subjects`)
+    const res = await fetch(`${API_URL}/api/subjects`, { headers: authOnly() })
     const data = await res.json()
-    setSubjects(data)
+    setSubjects(Array.isArray(data) ? data : [])
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     await fetch(`${API_URL}/api/tasks`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(),
       body: JSON.stringify(form)
     })
     setForm({ title: '', subject_id: '', description: '', deadline: '', priority: 'Medium' })
@@ -43,14 +49,14 @@ function Tasks() {
   const toggleComplete = async (task) => {
     await fetch(`${API_URL}/api/tasks/${task.id}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(),
       body: JSON.stringify({ ...task, completed: task.completed ? 0 : 1 })
     })
     fetchTasks()
   }
 
   const handleDelete = async (id) => {
-    await fetch(`${API_URL}/api/tasks/${id}`, { method: 'DELETE' })
+    await fetch(`${API_URL}/api/tasks/${id}`, { method: 'DELETE', headers: authOnly() })
     fetchTasks()
   }
 

@@ -19,6 +19,12 @@ function Timer() {
   const [completedSessions, setCompletedSessions] = useState(0)
   const intervalRef = useRef(null)
 
+  const authHeaders = () => ({
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${localStorage.getItem('token')}`
+  })
+  const authOnly = () => ({ 'Authorization': `Bearer ${localStorage.getItem('token')}` })
+
   useEffect(() => {
     fetchTodaySessions()
 
@@ -57,10 +63,11 @@ function Timer() {
   }, [isRunning])
 
   const fetchTodaySessions = async () => {
-    const res = await fetch(`${API_URL}/api/study_sessions`)
+    const res = await fetch(`${API_URL}/api/study_sessions`, { headers: authOnly() })
     const data = await res.json()
+    const list = Array.isArray(data) ? data : []
     const todayStr = new Date().toISOString().split('T')[0]
-    const todayCount = data.filter(s => s.date === todayStr).length
+    const todayCount = list.filter(s => s.date === todayStr).length
     setCompletedSessions(todayCount)
   }
 
@@ -69,7 +76,7 @@ function Timer() {
       setCompletedSessions(prev => prev + 1)
       await fetch(`${API_URL}/api/study_sessions`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({
           date: new Date().toISOString().split('T')[0],
           duration_minutes: MODES.study.minutes,

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 
+const API_URL = 'https://study-planner-backend-e63b.onrender.com'
 const DAYS_MN = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба']
-const DAY_NAMES = ['Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба', 'Ням']
 
 function Dashboard() {
   const [classes, setClasses] = useState([])
@@ -15,23 +15,25 @@ function Dashboard() {
   }, [])
 
   const fetchAll = async () => {
+    const token = localStorage.getItem('token')
+    const headers = { 'Authorization': `Bearer ${token}` }
+
     const [c, t, e, s, ss] = await Promise.all([
-      fetch('https://study-planner-backend-e63b.onrender.com/api/classes').then(r => r.json()),
-      fetch('https://study-planner-backend-e63b.onrender.com/api/tasks').then(r => r.json()),
-      fetch('https://study-planner-backend-e63b.onrender.com/api/exams').then(r => r.json()),
-      fetch('https://study-planner-backend-e63b.onrender.com/api/subjects').then(r => r.json()),
-      fetch('https://study-planner-backend-e63b.onrender.com/api/study_sessions').then(r => r.json()),
+      fetch(`${API_URL}/api/classes`, { headers }).then(r => r.json()),
+      fetch(`${API_URL}/api/tasks`, { headers }).then(r => r.json()),
+      fetch(`${API_URL}/api/exams`, { headers }).then(r => r.json()),
+      fetch(`${API_URL}/api/subjects`, { headers }).then(r => r.json()),
+      fetch(`${API_URL}/api/study_sessions`, { headers }).then(r => r.json()),
     ])
-    setClasses(c)
-    setTasks(t)
-    setExams(e)
-    setSubjects(s)
-    setSessions(ss)
+    setClasses(Array.isArray(c) ? c : [])
+    setTasks(Array.isArray(t) ? t : [])
+    setExams(Array.isArray(e) ? e : [])
+    setSubjects(Array.isArray(s) ? s : [])
+    setSessions(Array.isArray(ss) ? ss : [])
   }
 
   const today = new Date()
   const todayDayName = DAYS_MN[today.getDay()]
-  const todayDateStr = today.toISOString().split('T')[0]
   const todayFormatted = today.toLocaleDateString('mn-MN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })
 
   const getSubjectName = (id) => {
@@ -57,7 +59,6 @@ function Dashboard() {
   const remainingTasks = tasks.filter(t => !t.completed).length
   const progressPercent = tasks.length > 0 ? Math.round((completedTasks / tasks.length) * 100) : 0
 
-  // Weekly study minutes (last 7 days)
   const weekData = Array.from({ length: 7 }).map((_, i) => {
     const d = new Date()
     d.setDate(d.getDate() - (6 - i))
@@ -74,7 +75,6 @@ function Dashboard() {
       <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Өнөөдөр</h1>
       <p className="text-gray-500 dark:text-gray-400 mb-6 capitalize">{todayFormatted}</p>
 
-      {/* STATS ROW */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
           <p className="text-xs text-gray-500 dark:text-gray-400">Өнөөдрийн хичээл</p>
@@ -96,7 +96,6 @@ function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-        {/* TODAY'S CLASSES */}
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
           <h2 className="font-bold text-gray-800 dark:text-white mb-3">📅 Өнөөдрийн хичээл</h2>
           {todayClasses.length === 0 && <p className="text-sm text-gray-400">Өнөөдөр хичээл алга</p>}
@@ -113,7 +112,6 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* UPCOMING TASKS */}
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
           <h2 className="font-bold text-gray-800 dark:text-white mb-3">✅ Ойрын даалгавар</h2>
           {upcomingTasks.length === 0 && <p className="text-sm text-gray-400">Даалгавар алга</p>}
@@ -127,7 +125,6 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* UPCOMING EXAMS */}
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
           <h2 className="font-bold text-gray-800 dark:text-white mb-3">📝 Ойрын шалгалт</h2>
           {upcomingExams.length === 0 && <p className="text-sm text-gray-400">Шалгалт алга</p>}
@@ -141,7 +138,6 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* PROGRESS */}
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
           <h2 className="font-bold text-gray-800 dark:text-white mb-3">📊 Судалгааны явц</h2>
           <div className="flex items-center gap-4 mb-3">
@@ -167,7 +163,6 @@ function Dashboard() {
             </div>
           </div>
 
-          {/* WEEKLY CHART */}
           <div className="flex items-end justify-between h-20 gap-1 mt-4">
             {weekData.map((d, i) => (
               <div key={i} className="flex-1 flex flex-col items-center gap-1">

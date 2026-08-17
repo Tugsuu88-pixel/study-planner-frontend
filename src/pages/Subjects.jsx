@@ -8,30 +8,46 @@ function Subjects() {
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ name: '', teacher: '', credits: '', color: COLORS[0] })
 
+  const authHeaders = () => ({
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${localStorage.getItem('token')}`
+  })
+
   useEffect(() => {
     fetchSubjects()
   }, [])
 
   const fetchSubjects = async () => {
-    const res = await fetch(`${API_URL}/api/subjects`)
+    const res = await fetch(`${API_URL}/api/subjects`, {
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+    })
     const data = await res.json()
-    setSubjects(data)
+    setSubjects(Array.isArray(data) ? data : [])
   }
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    await fetch(`${API_URL}/api/subjects`, {
+  e.preventDefault()
+  try {
+    const res = await fetch(`${API_URL}/api/subjects`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(),
       body: JSON.stringify(form)
     })
+    const data = await res.json()
+    alert('Status: ' + res.status + ' | ' + JSON.stringify(data))
     setForm({ name: '', teacher: '', credits: '', color: COLORS[0] })
     setShowForm(false)
     fetchSubjects()
+  } catch (err) {
+    alert('Fetch error: ' + err.message)
   }
+}
 
   const handleDelete = async (id) => {
-    await fetch(`${API_URL}/api/subjects/${id}`, { method: 'DELETE' })
+    await fetch(`${API_URL}/api/subjects/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+    })
     fetchSubjects()
   }
 

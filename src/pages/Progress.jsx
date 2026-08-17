@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 
+const API_URL = 'https://study-planner-backend-e63b.onrender.com'
 const DAYS_MN = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба']
 
 function Progress() {
@@ -11,12 +12,15 @@ function Progress() {
   }, [])
 
   const fetchAll = async () => {
+    const token = localStorage.getItem('token')
+    const headers = { 'Authorization': `Bearer ${token}` }
+
     const [t, s] = await Promise.all([
-     fetch('https://study-planner-backend-e63b.onrender.com/api/tasks').then(r => r.json()),
-      fetch('https://study-planner-backend-e63b.onrender.com/api/study_sessions').then(r => r.json()),
+      fetch(`${API_URL}/api/tasks`, { headers }).then(r => r.json()),
+      fetch(`${API_URL}/api/study_sessions`, { headers }).then(r => r.json()),
     ])
-    setTasks(t)
-    setSessions(s)
+    setTasks(Array.isArray(t) ? t : [])
+    setSessions(Array.isArray(s) ? s : [])
   }
 
   const today = new Date()
@@ -57,7 +61,6 @@ function Progress() {
     <div>
       <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">Явц</h1>
 
-      {/* SUMMARY CARDS */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
           <p className="text-xs text-gray-500 dark:text-gray-400">Өнөөдрийн судалгаа</p>
@@ -79,7 +82,6 @@ function Progress() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-        {/* WEEKLY CHART */}
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
           <h2 className="font-bold text-gray-800 dark:text-white mb-4">7 хоногийн судалгааны цаг</h2>
           <div className="flex items-end justify-between h-40 gap-2">
@@ -96,7 +98,6 @@ function Progress() {
           </div>
         </div>
 
-        {/* TASK PROGRESS */}
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
           <h2 className="font-bold text-gray-800 dark:text-white mb-4">Даалгаврын явц</h2>
           <div className="flex items-center justify-center mb-4">

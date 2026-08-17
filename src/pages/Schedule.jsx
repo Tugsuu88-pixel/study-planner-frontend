@@ -9,28 +9,34 @@ function Schedule() {
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ subject_id: '', room: '', day_of_week: 'Даваа', start_time: '', end_time: '' })
 
+  const authHeaders = () => ({
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${localStorage.getItem('token')}`
+  })
+  const authOnly = () => ({ 'Authorization': `Bearer ${localStorage.getItem('token')}` })
+
   useEffect(() => {
     fetchClasses()
     fetchSubjects()
   }, [])
 
   const fetchClasses = async () => {
-    const res = await fetch(`${API_URL}/api/classes`)
+    const res = await fetch(`${API_URL}/api/classes`, { headers: authOnly() })
     const data = await res.json()
-    setClasses(data)
+    setClasses(Array.isArray(data) ? data : [])
   }
 
   const fetchSubjects = async () => {
-    const res = await fetch(`${API_URL}/api/subjects`)
+    const res = await fetch(`${API_URL}/api/subjects`, { headers: authOnly() })
     const data = await res.json()
-    setSubjects(data)
+    setSubjects(Array.isArray(data) ? data : [])
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     await fetch(`${API_URL}/api/classes`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(),
       body: JSON.stringify(form)
     })
     setForm({ subject_id: '', room: '', day_of_week: 'Даваа', start_time: '', end_time: '' })
@@ -39,7 +45,7 @@ function Schedule() {
   }
 
   const handleDelete = async (id) => {
-    await fetch(`${API_URL}/api/classes/${id}`, { method: 'DELETE' })
+    await fetch(`${API_URL}/api/classes/${id}`, { method: 'DELETE', headers: authOnly() })
     fetchClasses()
   }
 
