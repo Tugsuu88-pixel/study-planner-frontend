@@ -59,6 +59,12 @@ function Dashboard() {
   const remainingTasks = tasks.filter(t => !t.completed).length
   const progressPercent = tasks.length > 0 ? Math.round((completedTasks / tasks.length) * 100) : 0
 
+  const isUrgent = (dateStr, timeStr) => {
+    const dt = new Date(`${dateStr}T${timeStr || '23:59'}`)
+    const diffDays = (dt - today) / (1000 * 60 * 60 * 24)
+    return diffDays <= 1
+  }
+
   const weekData = Array.from({ length: 7 }).map((_, i) => {
     const d = new Date()
     d.setDate(d.getDate() - (6 - i))
@@ -70,38 +76,38 @@ function Dashboard() {
   })
   const maxMinutes = Math.max(...weekData.map(d => d.minutes), 1)
 
+  const statCards = [
+    { label: 'Өнөөдрийн хичээл', value: todayClasses.length, icon: '📅', gradient: 'from-blue-500 to-blue-600' },
+    { label: 'Хийгдээгүй даалгавар', value: remainingTasks, icon: '⏳', gradient: 'from-yellow-500 to-orange-500' },
+    { label: 'Дуусгасан даалгавар', value: completedTasks, icon: '✅', gradient: 'from-green-500 to-emerald-600' },
+    { label: 'Ирэх шалгалт', value: upcomingExams.length, icon: '📝', gradient: 'from-purple-500 to-violet-600' },
+  ]
+
   return (
     <div>
       <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Өнөөдөр</h1>
       <p className="text-gray-500 dark:text-gray-400 mb-6 capitalize">{todayFormatted}</p>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
-          <p className="text-xs text-gray-500 dark:text-gray-400">Өнөөдрийн хичээл</p>
-          <p className="text-2xl font-bold text-blue-600">{todayClasses.length}</p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
-          <p className="text-xs text-gray-500 dark:text-gray-400">Хийгдээгүй даалгавар</p>
-          <p className="text-2xl font-bold text-yellow-600">{remainingTasks}</p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
-          <p className="text-xs text-gray-500 dark:text-gray-400">Дуусгасан даалгавар</p>
-          <p className="text-2xl font-bold text-green-600">{completedTasks}</p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
-          <p className="text-xs text-gray-500 dark:text-gray-400">Ирэх шалгалт</p>
-          <p className="text-2xl font-bold text-purple-600">{upcomingExams.length}</p>
-        </div>
+        {statCards.map((card, i) => (
+          <div key={i} className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-4 hover:shadow-md transition-all">
+            <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${card.gradient} flex items-center justify-center text-white text-sm mb-2 shadow-md`}>
+              {card.icon}
+            </div>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{card.label}</p>
+            <p className="text-2xl font-bold text-gray-800 dark:text-white">{card.value}</p>
+          </div>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
           <h2 className="font-bold text-gray-800 dark:text-white mb-3">📅 Өнөөдрийн хичээл</h2>
           {todayClasses.length === 0 && <p className="text-sm text-gray-400">Өнөөдөр хичээл алга</p>}
           <div className="space-y-2">
             {todayClasses.map(c => (
-              <div key={c.id} className="flex justify-between items-center border-l-4 border-blue-500 pl-3 py-1">
+              <div key={c.id} className="flex justify-between items-center border-l-4 border-blue-500 pl-3 py-1.5 bg-blue-50/50 dark:bg-blue-900/10 rounded-r-lg">
                 <div>
                   <p className="font-medium text-gray-800 dark:text-white text-sm">{getSubjectName(c.subject_id)}</p>
                   <p className="text-xs text-gray-500 dark:text-gray-400">{c.room}</p>
@@ -112,33 +118,43 @@ function Dashboard() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
           <h2 className="font-bold text-gray-800 dark:text-white mb-3">✅ Ойрын даалгавар</h2>
           {upcomingTasks.length === 0 && <p className="text-sm text-gray-400">Даалгавар алга</p>}
           <div className="space-y-2">
-            {upcomingTasks.map(t => (
-              <div key={t.id} className="flex justify-between items-center">
-                <p className="text-sm text-gray-800 dark:text-white">{t.title}</p>
-                <span className="text-xs text-gray-500 dark:text-gray-400">{t.deadline}</span>
-              </div>
-            ))}
+            {upcomingTasks.map(t => {
+              const urgent = isUrgent(t.deadline, '23:59')
+              return (
+                <div key={t.id} className="flex justify-between items-center">
+                  <p className="text-sm text-gray-800 dark:text-white">{t.title}</p>
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${urgent ? 'bg-red-100 text-red-700 font-bold' : 'text-gray-500 dark:text-gray-400'}`}>
+                    {t.deadline}
+                  </span>
+                </div>
+              )
+            })}
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
           <h2 className="font-bold text-gray-800 dark:text-white mb-3">📝 Ойрын шалгалт</h2>
           {upcomingExams.length === 0 && <p className="text-sm text-gray-400">Шалгалт алга</p>}
           <div className="space-y-2">
-            {upcomingExams.map(e => (
-              <div key={e.id} className="flex justify-between items-center">
-                <p className="text-sm text-gray-800 dark:text-white">{getSubjectName(e.subject_id)}</p>
-                <span className="text-xs text-gray-500 dark:text-gray-400">{e.exam_date}</span>
-              </div>
-            ))}
+            {upcomingExams.map(e => {
+              const urgent = isUrgent(e.exam_date, e.exam_time)
+              return (
+                <div key={e.id} className="flex justify-between items-center">
+                  <p className="text-sm text-gray-800 dark:text-white">{getSubjectName(e.subject_id)}</p>
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${urgent ? 'bg-red-100 text-red-700 font-bold' : 'text-gray-500 dark:text-gray-400'}`}>
+                    {e.exam_date}
+                  </span>
+                </div>
+              )
+            })}
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
           <h2 className="font-bold text-gray-800 dark:text-white mb-3">📊 Судалгааны явц</h2>
           <div className="flex items-center gap-4 mb-3">
             <div className="relative w-20 h-20">
@@ -167,7 +183,7 @@ function Dashboard() {
             {weekData.map((d, i) => (
               <div key={i} className="flex-1 flex flex-col items-center gap-1">
                 <div
-                  className="w-full bg-blue-500 rounded-t"
+                  className="w-full bg-gradient-to-t from-blue-600 to-indigo-500 rounded-t transition-all"
                   style={{ height: `${(d.minutes / maxMinutes) * 60}px`, minHeight: d.minutes > 0 ? '4px' : '0px' }}
                 ></div>
                 <span className="text-[10px] text-gray-400">{d.day}</span>

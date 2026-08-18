@@ -3,9 +3,9 @@ import { useState, useEffect, useRef } from 'react'
 const API_URL = 'https://study-planner-backend-e63b.onrender.com'
 
 const MODES = {
-  study: { label: 'Судалгаа', minutes: 25, color: 'bg-blue-600' },
-  short: { label: 'Богино завсарлага', minutes: 5, color: 'bg-green-600' },
-  long: { label: 'Урт завсарлага', minutes: 15, color: 'bg-purple-600' },
+  study: { label: 'Судалгаа', minutes: 25, gradient: 'from-blue-600 to-indigo-600', ring: 'text-blue-600' },
+  short: { label: 'Богино завсарлага', minutes: 5, gradient: 'from-green-500 to-emerald-600', ring: 'text-green-600' },
+  long: { label: 'Урт завсарлага', minutes: 15, gradient: 'from-purple-500 to-violet-600', ring: 'text-purple-600' },
 }
 
 function Timer() {
@@ -112,15 +112,15 @@ function Timer() {
     <div className="flex flex-col items-center">
       <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">Судалгааны таймер</h1>
 
-      <div className="flex gap-2 mb-8">
+      <div className="flex gap-2 mb-8 flex-wrap justify-center">
         {Object.entries(MODES).map(([key, m]) => (
           <button
             key={key}
             onClick={() => switchMode(key)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
+            className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
               mode === key
-                ? `${m.color} text-white`
-                : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'
+                ? `bg-gradient-to-r ${m.gradient} text-white shadow-md`
+                : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
             }`}
           >
             {m.label}
@@ -137,32 +137,37 @@ function Timer() {
             strokeDasharray={`${2 * Math.PI * 45}`}
             strokeDashoffset={`${2 * Math.PI * 45 * (1 - progress / 100)}`}
             strokeLinecap="round"
-            className={mode === 'study' ? 'text-blue-600' : mode === 'short' ? 'text-green-600' : 'text-purple-600'}
+            className={`${MODES[mode].ring} transition-all duration-1000`}
           />
         </svg>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-5xl font-bold text-gray-800 dark:text-white">{formatTime(secondsLeft)}</span>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-5xl font-bold text-gray-800 dark:text-white tabular-nums">{formatTime(secondsLeft)}</span>
+          {isRunning && <span className="text-xs text-gray-400 mt-2 animate-pulse">Ажиллаж байна...</span>}
         </div>
       </div>
 
       <div className="flex gap-3 mb-8">
         <button
           onClick={toggleTimer}
-          className={`px-8 py-3 rounded-lg font-bold text-white ${isRunning ? 'bg-red-500' : 'bg-blue-600'}`}
+          className={`px-8 py-3 rounded-xl font-bold text-white shadow-md transition-all ${
+            isRunning
+              ? 'bg-gradient-to-r from-red-500 to-rose-600 shadow-red-500/30'
+              : `bg-gradient-to-r ${MODES[mode].gradient} shadow-blue-500/30`
+          }`}
         >
-          {isRunning ? 'Зогсоох' : 'Эхлэх'}
+          {isRunning ? '⏸ Зогсоох' : '▶ Эхлэх'}
         </button>
         <button
           onClick={resetTimer}
-          className="px-8 py-3 rounded-lg font-bold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200"
+          className="px-8 py-3 rounded-xl font-bold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all"
         >
-          Дахин эхлэх
+          ↺ Дахин эхлэх
         </button>
       </div>
 
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4 text-center">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 text-center">
         <p className="text-sm text-gray-500 dark:text-gray-400">Өнөөдөр дуусгасан session</p>
-        <p className="text-3xl font-bold text-blue-600">{completedSessions}</p>
+        <p className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mt-1">{completedSessions}</p>
       </div>
     </div>
   )

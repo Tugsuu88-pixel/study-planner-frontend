@@ -57,8 +57,10 @@ function App() {
 
           {/* SIDEBAR - Desktop */}
           <aside className="hidden md:flex md:flex-col w-56 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 p-4">
-            <h1 className="text-xl font-bold text-blue-600 mb-2">Study Planner</h1>
-            <p className="text-xs text-gray-400 dark:text-gray-500 mb-6">{user.name}</p>
+            <div className="mb-6">
+              <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Study Planner</h1>
+              <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">👋 {user.name}</p>
+            </div>
             <nav className="flex flex-col gap-1 flex-1">
               {navItems.map(item => (
                 <NavLink
@@ -66,10 +68,10 @@ function App() {
                   to={item.path}
                   end={item.path === '/'}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition ${
+                    `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
                       isActive
-                        ? 'bg-blue-600 text-white'
-                        : 'text-gray-600 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700'
+                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/30'
+                        : 'text-gray-600 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700 hover:translate-x-1'
                     }`
                   }
                 >
@@ -90,7 +92,7 @@ function App() {
           <main className="flex-1 p-4 pb-20 md:pb-4">
             {/* Mobile top bar with logout */}
             <div className="md:hidden flex justify-between items-center mb-4">
-              <span className="text-sm text-gray-500 dark:text-gray-400">{user.name}</span>
+              <span className="text-sm text-gray-500 dark:text-gray-400">👋 {user.name}</span>
               <button onClick={handleLogout} className="text-sm text-red-500 hover:underline">
                 Гарах
               </button>
@@ -117,7 +119,7 @@ function App() {
                 to={item.path}
                 end={item.path === '/'}
                 className={({ isActive }) =>
-                  `flex flex-col items-center text-xs px-3 flex-shrink-0 ${
+                  `flex flex-col items-center text-xs px-3 flex-shrink-0 transition-colors ${
                     isActive ? 'text-blue-600' : 'text-gray-500'
                   }`
                 }

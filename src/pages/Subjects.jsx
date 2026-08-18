@@ -26,22 +26,16 @@ function Subjects() {
   }
 
   const handleSubmit = async (e) => {
-  e.preventDefault()
-  try {
-    const res = await fetch(`${API_URL}/api/subjects`, {
+    e.preventDefault()
+    await fetch(`${API_URL}/api/subjects`, {
       method: 'POST',
       headers: authHeaders(),
       body: JSON.stringify(form)
     })
-    const data = await res.json()
-    alert('Status: ' + res.status + ' | ' + JSON.stringify(data))
     setForm({ name: '', teacher: '', credits: '', color: COLORS[0] })
     setShowForm(false)
     fetchSubjects()
-  } catch (err) {
-    alert('Fetch error: ' + err.message)
   }
-}
 
   const handleDelete = async (id) => {
     await fetch(`${API_URL}/api/subjects/${id}`, {
@@ -57,33 +51,33 @@ function Subjects() {
         <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Хичээлүүд</h1>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700"
+          className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-2.5 rounded-xl text-sm font-medium shadow-md shadow-blue-500/30 hover:shadow-lg hover:shadow-blue-500/40 transition-all"
         >
           + Хичээл нэмэх
         </button>
       </div>
 
       {showForm && (
-        <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow mb-6 space-y-3">
+        <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 mb-6 space-y-3">
           <input
             required
             placeholder="Хичээлийн нэр"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+            className="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
           />
           <input
             placeholder="Багшийн нэр"
             value={form.teacher}
             onChange={(e) => setForm({ ...form, teacher: e.target.value })}
-            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+            className="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
           />
           <input
             type="number"
             placeholder="Кредит"
             value={form.credits}
             onChange={(e) => setForm({ ...form, credits: e.target.value })}
-            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+            className="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
           />
           <div className="flex gap-2">
             {COLORS.map(c => (
@@ -91,11 +85,11 @@ function Subjects() {
                 type="button"
                 key={c}
                 onClick={() => setForm({ ...form, color: c })}
-                className={`w-8 h-8 rounded-full ${c} ${form.color === c ? 'ring-2 ring-offset-2 ring-gray-800' : ''}`}
+                className={`w-9 h-9 rounded-full ${c} transition-transform hover:scale-110 ${form.color === c ? 'ring-2 ring-offset-2 ring-gray-800 dark:ring-white scale-110' : ''}`}
               />
             ))}
           </div>
-          <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+          <button type="submit" className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium shadow-md hover:shadow-lg transition-all">
             Хадгалах
           </button>
         </form>
@@ -103,14 +97,16 @@ function Subjects() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {subjects.map(subject => (
-          <div key={subject.id} className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
-            <div className={`w-10 h-10 rounded-full ${subject.color} mb-3`}></div>
-            <h3 className="font-bold text-gray-800 dark:text-white">{subject.name}</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">{subject.teacher}</p>
+          <div key={subject.id} className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
+            <div className={`w-12 h-12 rounded-2xl ${subject.color} mb-3 flex items-center justify-center text-white font-bold text-lg shadow-md`}>
+              {subject.name?.charAt(0).toUpperCase()}
+            </div>
+            <h3 className="font-bold text-gray-800 dark:text-white text-lg">{subject.name}</h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{subject.teacher}</p>
             <p className="text-sm text-gray-500 dark:text-gray-400">{subject.credits} кредит</p>
             <button
               onClick={() => handleDelete(subject.id)}
-              className="mt-3 text-red-500 text-sm hover:underline"
+              className="mt-4 text-red-500 text-sm font-medium hover:underline"
             >
               Устгах
             </button>

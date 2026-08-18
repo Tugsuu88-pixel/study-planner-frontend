@@ -33,26 +33,37 @@ function GPA() {
   const totalPoints = entries.reduce((sum, e) => sum + e.credits * GRADE_POINTS[e.grade], 0)
   const gpa = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : '0.00'
 
+  const gpaColor = parseFloat(gpa) >= 3.5 ? 'from-green-500 to-emerald-600'
+    : parseFloat(gpa) >= 2.5 ? 'from-blue-600 to-indigo-600'
+    : 'from-orange-500 to-red-500'
+
+  const gradeColor = (grade) => {
+    const pts = GRADE_POINTS[grade]
+    if (pts >= 3.3) return 'bg-green-100 text-green-700'
+    if (pts >= 2.0) return 'bg-blue-100 text-blue-700'
+    return 'bg-red-100 text-red-700'
+  }
+
   return (
     <div>
       <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">GPA тооцоолуур</h1>
 
       {/* GPA DISPLAY */}
-      <div className="bg-blue-600 text-white rounded-xl p-6 text-center mb-6">
-        <p className="text-sm opacity-80">Таны нийт GPA</p>
+      <div className={`bg-gradient-to-br ${gpaColor} text-white rounded-2xl p-6 text-center mb-6 shadow-lg`}>
+        <p className="text-sm opacity-90">Таны нийт GPA</p>
         <p className="text-5xl font-bold mt-2">{gpa}</p>
-        <p className="text-sm opacity-80 mt-2">{totalCredits} нийт кредит</p>
+        <p className="text-sm opacity-90 mt-2">{totalCredits} нийт кредит</p>
       </div>
 
       {/* FORM */}
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow mb-6 flex flex-wrap gap-3 items-end">
+      <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 mb-6 flex flex-wrap gap-3 items-end">
         <div className="flex-1 min-w-[150px]">
           <label className="text-xs text-gray-500 dark:text-gray-400">Хичээлийн нэр</label>
           <input
             required
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+            className="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
           />
         </div>
         <div className="w-24">
@@ -63,7 +74,7 @@ function GPA() {
             step="0.5"
             value={form.credits}
             onChange={(e) => setForm({ ...form, credits: e.target.value })}
-            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+            className="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
           />
         </div>
         <div className="w-24">
@@ -71,12 +82,12 @@ function GPA() {
           <select
             value={form.grade}
             onChange={(e) => setForm({ ...form, grade: e.target.value })}
-            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+            className="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
           >
             {Object.keys(GRADE_POINTS).map(g => <option key={g} value={g}>{g}</option>)}
           </select>
         </div>
-        <button type="submit" className="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-medium">
+        <button type="submit" className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium shadow-md hover:shadow-lg transition-all">
           Нэмэх
         </button>
       </form>
@@ -84,23 +95,26 @@ function GPA() {
       {/* LIST */}
       <div className="space-y-2">
         {entries.map(entry => (
-          <div key={entry.id} className="bg-white dark:bg-gray-800 rounded-xl shadow p-3 flex justify-between items-center">
+          <div key={entry.id} className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-4 flex justify-between items-center hover:shadow-md transition-all">
             <div>
               <p className="font-bold text-gray-800 dark:text-white">{entry.name}</p>
               <p className="text-sm text-gray-500 dark:text-gray-400">{entry.credits} кредит</p>
             </div>
             <div className="flex items-center gap-3">
-              <span className="bg-blue-100 text-blue-700 text-sm font-bold px-3 py-1 rounded-full">
+              <span className={`text-sm font-bold px-3 py-1.5 rounded-full ${gradeColor(entry.grade)}`}>
                 {entry.grade} ({GRADE_POINTS[entry.grade].toFixed(1)})
               </span>
-              <button onClick={() => handleDelete(entry.id)} className="text-red-500 text-sm hover:underline">
+              <button onClick={() => handleDelete(entry.id)} className="text-red-500 text-sm font-medium hover:underline">
                 Устгах
               </button>
             </div>
           </div>
         ))}
         {entries.length === 0 && (
-          <p className="text-center text-gray-400 py-6">Хичээл нэмээгүй байна</p>
+          <div className="text-center py-10">
+            <p className="text-4xl mb-2">🎓</p>
+            <p className="text-gray-400">Хичээл нэмээгүй байна</p>
+          </div>
         )}
       </div>
     </div>

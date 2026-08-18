@@ -57,39 +57,39 @@ function Progress() {
     return `${m}мин`
   }
 
+  const statCards = [
+    { label: 'Өнөөдрийн судалгаа', value: formatMinutes(todayMinutes), icon: '⏱️', gradient: 'from-blue-500 to-blue-600' },
+    { label: '7 хоногийн судалгаа', value: formatMinutes(weekMinutes), icon: '📆', gradient: 'from-green-500 to-emerald-600' },
+    { label: 'Дуусгасан session', value: totalSessions, icon: '🎯', gradient: 'from-purple-500 to-violet-600' },
+    { label: 'Нийт судалсан цаг', value: `${totalStudyHours}ц`, icon: '📚', gradient: 'from-orange-500 to-amber-600' },
+  ]
+
   return (
     <div>
       <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">Явц</h1>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
-          <p className="text-xs text-gray-500 dark:text-gray-400">Өнөөдрийн судалгаа</p>
-          <p className="text-2xl font-bold text-blue-600">{formatMinutes(todayMinutes)}</p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
-          <p className="text-xs text-gray-500 dark:text-gray-400">7 хоногийн судалгаа</p>
-          <p className="text-2xl font-bold text-green-600">{formatMinutes(weekMinutes)}</p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
-          <p className="text-xs text-gray-500 dark:text-gray-400">Дуусгасан session</p>
-          <p className="text-2xl font-bold text-purple-600">{totalSessions}</p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
-          <p className="text-xs text-gray-500 dark:text-gray-400">Нийт судалсан цаг</p>
-          <p className="text-2xl font-bold text-orange-600">{totalStudyHours}ц</p>
-        </div>
+        {statCards.map((card, i) => (
+          <div key={i} className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-4 hover:shadow-md transition-all">
+            <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${card.gradient} flex items-center justify-center text-white text-sm mb-2 shadow-md`}>
+              {card.icon}
+            </div>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{card.label}</p>
+            <p className="text-2xl font-bold text-gray-800 dark:text-white">{card.value}</p>
+          </div>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
           <h2 className="font-bold text-gray-800 dark:text-white mb-4">7 хоногийн судалгааны цаг</h2>
           <div className="flex items-end justify-between h-40 gap-2">
             {weekData.map((d, i) => (
               <div key={i} className="flex-1 flex flex-col items-center gap-2">
                 <span className="text-xs text-gray-500 dark:text-gray-400">{d.minutes > 0 ? `${d.minutes}м` : ''}</span>
                 <div
-                  className="w-full bg-blue-500 rounded-t transition-all"
+                  className="w-full bg-gradient-to-t from-blue-600 to-indigo-500 rounded-t transition-all"
                   style={{ height: `${(d.minutes / maxMinutes) * 100}px`, minHeight: d.minutes > 0 ? '6px' : '2px' }}
                 ></div>
                 <span className="text-xs text-gray-500 dark:text-gray-400">{d.day}</span>
@@ -98,7 +98,7 @@ function Progress() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
           <h2 className="font-bold text-gray-800 dark:text-white mb-4">Даалгаврын явц</h2>
           <div className="flex items-center justify-center mb-4">
             <div className="relative w-32 h-32">
