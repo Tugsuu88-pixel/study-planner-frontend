@@ -79,16 +79,23 @@ function Subjects() {
             onChange={(e) => setForm({ ...form, credits: e.target.value })}
             className="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
           />
-          <div className="flex gap-2">
-            {COLORS.map(c => (
-              <button
-                type="button"
-                key={c}
-                onClick={() => setForm({ ...form, color: c })}
-                className={`w-9 h-9 rounded-full ${c} transition-transform hover:scale-110 ${form.color === c ? 'ring-2 ring-offset-2 ring-gray-800 dark:ring-white scale-110' : ''}`}
-              />
-            ))}
-          </div>
+          <div>
+  <label className="text-xs text-gray-500 dark:text-gray-400 mb-2 block">Өнгө сонгох</label>
+  <div className="flex gap-3">
+    {COLORS.map(c => (
+      <button
+        type="button"
+        key={c}
+        onClick={() => setForm({ ...form, color: c })}
+        className={`relative w-10 h-10 rounded-full ${c} transition-all duration-200 hover:scale-110 flex items-center justify-center ${
+          form.color === c ? 'ring-4 ring-offset-2 ring-gray-300 dark:ring-offset-gray-800 dark:ring-gray-500 scale-110' : ''
+        }`}
+      >
+        {form.color === c && <span className="text-white text-lg">✓</span>}
+      </button>
+    ))}
+  </div>
+</div>
           <button type="submit" className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium shadow-md hover:shadow-lg transition-all">
             Хадгалах
           </button>

@@ -4,6 +4,19 @@ const API_URL = 'https://study-planner-backend-e63b.onrender.com'
 const DAYS = ['Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба', 'Ням']
 const DAYS_MN = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба']
 
+const COLOR_HEX = {
+  'bg-blue-500': '#3b82f6',
+  'bg-green-500': '#22c55e',
+  'bg-purple-500': '#a855f7',
+  'bg-pink-500': '#ec4899',
+  'bg-yellow-500': '#eab308',
+  'bg-red-500': '#ef4444',
+}
+
+function getColorHex(bgClass) {
+  return COLOR_HEX[bgClass] || '#3b82f6'
+}
+
 function Schedule() {
   const [classes, setClasses] = useState([])
   const [subjects, setSubjects] = useState([])
@@ -147,20 +160,27 @@ function Schedule() {
                   return (
                     <div
                       key={c.id}
-                      className={`${subject?.color || 'bg-blue-500'} bg-opacity-10 border-l-4 rounded-xl p-2.5`}
-                      style={{ borderLeftColor: 'currentColor' }}
+                      className="rounded-xl p-3 shadow-sm hover:shadow-md transition-all duration-200 border border-gray-100 dark:border-gray-600"
+                      style={{
+                        background: `linear-gradient(135deg, ${getColorHex(subject?.color)}15, ${getColorHex(subject?.color)}05)`
+                      }}
                     >
-                      <p className="text-xs font-bold text-gray-800 dark:text-white">{subject?.name}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        {c.start_time} - {c.end_time}
-                      </p>
-                      {c.room && <p className="text-xs text-gray-500 dark:text-gray-400">🏫 {c.room}</p>}
-                      <button
-                        onClick={() => handleDelete(c.id)}
-                        className="text-xs text-red-500 font-medium hover:underline mt-1"
-                      >
-                        Устгах
-                      </button>
+                      <div className="flex items-start gap-2">
+                        <div className={`w-2.5 h-2.5 rounded-full mt-1 flex-shrink-0 ${subject?.color || 'bg-blue-500'}`}></div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-bold text-gray-800 dark:text-white truncate">{subject?.name}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                            🕐 {c.start_time} - {c.end_time}
+                          </p>
+                          {c.room && <p className="text-xs text-gray-500 dark:text-gray-400">🏫 {c.room}</p>}
+                          <button
+                            onClick={() => handleDelete(c.id)}
+                            className="text-xs text-red-500 font-medium hover:underline mt-1.5"
+                          >
+                            Устгах
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   )
                 })}

@@ -16,6 +16,7 @@ function App() {
     const saved = localStorage.getItem('user')
     return saved ? JSON.parse(saved) : null
   })
+
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem('darkMode') === 'true'
   })
@@ -58,9 +59,14 @@ function App() {
           {/* SIDEBAR - Desktop */}
           <aside className="hidden md:flex md:flex-col w-56 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 p-4">
             <div className="mb-6">
-              <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Study Planner</h1>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">👋 {user.name}</p>
+              <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                Study Planner
+              </h1>
+              <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                👋 {user.name}
+              </p>
             </div>
+
             <nav className="flex flex-col gap-1 flex-1">
               {navItems.map(item => (
                 <NavLink
@@ -80,6 +86,7 @@ function App() {
                 </NavLink>
               ))}
             </nav>
+
             <button
               onClick={handleLogout}
               className="text-sm text-red-500 hover:underline px-3 py-2 text-left"
@@ -89,11 +96,18 @@ function App() {
           </aside>
 
           {/* MAIN CONTENT */}
-          <main className="flex-1 p-4 pb-20 md:pb-4">
+          <main className="flex-1 min-w-0 p-4 md:p-6 pb-20 md:pb-6">
+
             {/* Mobile top bar with logout */}
-            <div className="md:hidden flex justify-between items-center mb-4">
-              <span className="text-sm text-gray-500 dark:text-gray-400">👋 {user.name}</span>
-              <button onClick={handleLogout} className="text-sm text-red-500 hover:underline">
+            <div className="md:hidden flex justify-between items-center mb-6 px-1">
+              <span className="text-sm text-gray-500 dark:text-gray-400">
+                👋 {user.name}
+              </span>
+
+              <button
+                onClick={handleLogout}
+                className="text-sm text-red-500 font-medium px-3 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+              >
                 Гарах
               </button>
             </div>
@@ -107,8 +121,17 @@ function App() {
               <Route path="/timer" element={<Timer />} />
               <Route path="/gpa" element={<GPA />} />
               <Route path="/progress" element={<Progress />} />
-              <Route path="/settings" element={<Settings darkMode={darkMode} setDarkMode={setDarkMode} />} />
+              <Route
+                path="/settings"
+                element={
+                  <Settings
+                    darkMode={darkMode}
+                    setDarkMode={setDarkMode}
+                  />
+                }
+              />
             </Routes>
+
           </main>
 
           {/* BOTTOM NAV - Mobile (scrollable, all items) */}
